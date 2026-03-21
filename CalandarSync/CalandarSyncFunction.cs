@@ -16,7 +16,7 @@ public class CalendarConfig
     public List<string> Exclude { get; set; } = [];
 }
 
-public class Function1(ILogger<Function1> logger, IMemoryCache cache, ISecretsManager secretsManager)
+public class CalandarSyncFunction(ILogger<CalandarSyncFunction> logger, IMemoryCache cache, ISecretsManager secretsManager)
 {
     private const string CacheKey = "CalendarConfigCache";
 
@@ -38,6 +38,8 @@ public class Function1(ILogger<Function1> logger, IMemoryCache cache, ISecretsMa
             {
                 return new ObjectResult("Failed to generate the combined calendar.") { StatusCode = 500 };
             }
+
+            logger.LogInformation("Processing calendar filter request Succeeded.");
             return new FileContentResult(System.Text.Encoding.UTF8.GetBytes(filteredIcs), "text/calendar")
             {
                 FileDownloadName = "combined_filtered_calendar.ics"

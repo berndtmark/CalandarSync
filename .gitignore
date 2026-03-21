@@ -1,5 +1,2 @@
-﻿.vs/CalandarSync.slnx/v18
-.vs/CalandarSync.slnx/FileContentIndex
-CalandarSync/Properties/PublishProfiles
-CalandarSync/Properties/serviceDependencies.CalandarFilter - Zip Deploy.json
-CalandarSync/Properties/ServiceDependencies/CalandarFilter - Zip Deploy
+﻿CalandarSync/Properties
+.vs

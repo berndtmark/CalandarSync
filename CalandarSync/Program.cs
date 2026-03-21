@@ -1,17 +1,31 @@
-using CalandarSync.Configuration;
 using CalandarSync.Secrets;
-using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Builder;
+using Microsoft.Azure.Functions.Worker.OpenTelemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using OpenTelemetry;
+using OpenTelemetry.Logs;
 
 var builder = FunctionsApplication.CreateBuilder(args);
 
 builder.ConfigureFunctionsWebApplication();
 
-builder.Services
-    .AddApplicationInsightsTelemetryWorkerService()
-    .ConfigureFunctionsApplicationInsights();
+var isProduction = !builder.Environment.IsDevelopment();
+
+if (isProduction)
+{
+    builder.Services.AddOpenTelemetry()
+        .UseFunctionsWorkerDefaults()
+        .WithLogging(logging =>
+        {
+            logging.AddOtlpExporter((exporterOptions, processorOptions) =>
+            {
+                // Send Logs instantly (Azure Fix)
+                processorOptions.ExportProcessorType = ExportProcessorType.Simple;
+            });
+        });
+}
 
 // SECRETS
 builder.Services.Configure<BitwardenSettings>(options =>
@@ -21,12 +35,5 @@ builder.Services.Configure<BitwardenSettings>(options =>
     options.AccessToken = Environment.GetEnvironmentVariable("BWS_ACCESS_TOKEN");
 });
 builder.Services.AddSingleton<ISecretsManager, BitwardenSecretsManager>();
-
-// LOGGING
-using var serviceProvider = builder.Services.BuildServiceProvider();
-var secretsManager = serviceProvider.GetRequiredService<ISecretsManager>();
-var loggerSecret = await secretsManager.GetSecretValueAsync(Secret.NewRelicLicenseKey);
-
-builder.Services.AddLoggingConfiguration(builder.Configuration, loggerSecret);
 
 builder.Build().Run();
