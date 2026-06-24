@@ -27,26 +27,30 @@ public class BitwardenSecretsManager : ISecretsManager
             ApiUrl = _settings.ApiUrl,
             IdentityUrl = _settings.IdentityUrl
         });
+
+        if (!string.IsNullOrEmpty(_settings.AccessToken))
+        {
+            _bitwardenClient.Auth.LoginAccessToken(_settings.AccessToken);
+        }
     }
 
-    public async Task<string?> GetSecretValueAsync(string secret)
+    public Task<string?> GetSecretValueAsync(string secret)
     {
         if (string.IsNullOrEmpty(_settings.AccessToken) || string.IsNullOrEmpty(_settings.ApiUrl) || string.IsNullOrEmpty(_settings.IdentityUrl))
         {
             _logger.LogError("Bitwarden credentials are not configured properly in settings.");
-            return null;
+            return Task.FromResult<string?>(null);
         }
 
         try
         {
-            _bitwardenClient.Auth.LoginAccessToken(_settings.AccessToken);
             var secretResponse = _bitwardenClient.Secrets.Get(new Guid(secret));
-            return secretResponse?.Value;
+            return Task.FromResult(secretResponse?.Value);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to fetch or decrypt secret from Bitwarden.");
-            return null;
+            return Task.FromResult<string?>(null);
         }
     }
 }

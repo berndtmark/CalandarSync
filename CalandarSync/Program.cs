@@ -35,5 +35,6 @@ builder.Services.Configure<BitwardenSettings>(options =>
     options.AccessToken = Environment.GetEnvironmentVariable("BWS_ACCESS_TOKEN");
 });
 builder.Services.AddSingleton<ISecretsManager, BitwardenSecretsManager>();
+builder.Services.AddHttpClient();
 
 builder.Build().Run();

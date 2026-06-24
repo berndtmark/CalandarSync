@@ -16,7 +16,7 @@ public class CalendarConfig
     public List<string> Exclude { get; set; } = [];
 }
 
-public class CalandarSyncFunction(ILogger<CalandarSyncFunction> logger, IMemoryCache cache, ISecretsManager secretsManager)
+public class CalandarSyncFunction(ILogger<CalandarSyncFunction> logger, IMemoryCache cache, ISecretsManager secretsManager, IHttpClientFactory httpClientFactory)
 {
     private const string CacheKey = "CalendarConfigCache";
 
@@ -81,7 +81,7 @@ public class CalandarSyncFunction(ILogger<CalandarSyncFunction> logger, IMemoryC
     private async Task<string?> ProcessCalendarsAsync(List<CalendarConfig> configs)
     {
         var combinedCalendar = new Calendar();
-        using var httpClient = new HttpClient();
+        using var httpClient = httpClientFactory.CreateClient();
 
         foreach (var config in configs)
         {
@@ -101,7 +101,7 @@ public class CalandarSyncFunction(ILogger<CalandarSyncFunction> logger, IMemoryC
                 foreach (var ev in calendar.Events)
                 {
                     var summary = ev.Summary ?? string.Empty;
-                    if (!config.Exclude.Contains(summary, StringComparer.OrdinalIgnoreCase))
+                    if (!config.Exclude.Any(e => summary.Contains(e, StringComparison.OrdinalIgnoreCase)))
                     {
                         combinedCalendar.Events.Add(ev);
                     }
